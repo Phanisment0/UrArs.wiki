@@ -21,8 +21,8 @@ The parser produces the following result:
 
 ```text
 { example = { cooldown = 10, skills = [ foo{}, foo{meta=[
-  - foo
-]} ], hide = true }}
+    - foo
+  ]} ], hide = true }}
 ```
 
 A list ends when the parser encounters a key-value section at the appropriate indentation level.
