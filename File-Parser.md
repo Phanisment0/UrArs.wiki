@@ -1,27 +1,100 @@
-# File Parser (`.urars`)
+# File Parser (`.yml`)
 
 ## Basic Structure
-This project uses a custom file parser for configuration files with the `.urars` extension.
 
-**Sytax Overview**
+This project uses a custom YAML parser to address a readability issue when using multiline arguments in meta skills (e.g., `foo=[- foo]`).
+
+For example:
+
+```yml
+example:
+  cooldown: 10
+  skills:
+  - foo{}
+  - foo{meta=[
+    - foo
+  ]}
+  hide: true
 ```
-$ This is a comment
 
-field = one line value
+The parser produces the following result:
 
-block {
-    multiple
-    line value
-}
+```text
+{ example = { cooldown = 10, skills = [ foo{}, foo{meta=[
+  - foo
+]} ], hide = true }}
 ```
 
-Fields and blocks return the exact same result. You can use a `block` syntax for multi-line configurations, or a `field` syntax for single-line configurations interchangeably.
+A list ends when the parser encounters a key-value section at the appropriate indentation level.
 
-## Q&A
-Q: Why do you make custom parser instead of Yaml like Mythicmob?
+## Formatting Rules
 
-A: Because when you use metaskill (ex: `do=[- damage]`) in new line will be restricted and make it hard to read, but i make it not only for that but to optimize parsing.
+Unlike standard YAML, this parser follows a more consistent and predictable formatting structure.
 
-## Technical Explanation
-This parser uses Zero allocation so its cheap and really fast (hopefully) because the parser is simple
-if you want to uses this, you need to know that class BufferedString is used everywere in parser code and the utility inside it is really a lot and close to default string.
+For example, the following syntax is not supported:
+
+```yml
+name : steve
+```
+
+Instead, keys must follow this format:
+
+```yml
+name: steve
+```
+
+YAML allows considerable flexibility in its syntax. However, this parser intentionally uses stricter formatting rules to simplify parsing and reduce unnecessary complexity.
+
+## List Indentation Rules
+
+List markers (`-`) must have the same indentation level as their parent key.
+
+For example, this is valid:
+
+```yml
+skills:
+- foo{}
+- bar{}
+```
+
+However, adding extra indentation before a list marker is not allowed:
+
+```yml
+skills:
+  - foo{}
+  - bar{}
+```
+
+The parser will throw an error if a list marker has more indentation than its parent key.
+
+### List of Maps
+
+The parser also supports lists of maps. The list marker (`-`) must still be aligned with the parent key.
+
+For example:
+
+```yml
+key:
+- key: value
+```
+
+The list marker must not be indented further than the parent key. The map entries belong to the list item and follow the appropriate structure.
+
+## Indentation Handling
+
+Unlike standard YAML formatting, this parser preserves indentation inside multiline list entries.
+
+For example:
+
+```yml
+skills:
+- foo{meta=[
+  - foo
+]}
+```
+
+The indentation inside the list is preserved rather than normalized or removed.
+
+This is intentional. The parser uses a zero-allocation approach and relies on slicing to process the input. Removing indentation from list entries would require modifying the original content or allocating a new buffer (byte array) to store the modified content.
+
+By preserving the original indentation, the parser avoids additional memory allocations.
