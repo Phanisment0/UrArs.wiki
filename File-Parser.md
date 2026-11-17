@@ -20,7 +20,7 @@ example:
 The parser produces the following result:
 
 ```text
-{ example = { cooldown = 10, skills = [ foo{}, foo{meta=[
+{ example = { cooldown = 10, skills = [ foo{}, bar{meta=[
     - foo
   ]} ], hide = true }}
 ```
