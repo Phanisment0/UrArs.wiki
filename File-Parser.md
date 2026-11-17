@@ -11,7 +11,7 @@ example:
   cooldown: 10
   skills:
   - foo{}
-  - foo{meta=[
+  - bar{meta=[
     - foo
   ]}
   hide: true
